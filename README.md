@@ -1,0 +1,17 @@
+# k-NN no supervisado: buscador de dígitos manuscritos
+
+Exposición de Inteligencia Artificial (Universidad del Pacífico · Ing. de Sistemas · Prof. Wilman Quiñones).
+
+| Qué | Dónde |
+|---|---|
+| Notebook ejecutado (Colab / Jupyter) | `notebook/knn_no_supervisado_digitos.ipynb` |
+| Figuras (PNG) | `notebook/figuras/` |
+| Diapositivas (10) con guion en las notas | `presentacion/Exposicion_kNN_no_supervisado.pptx` (y `.pdf`) |
+| Guion por persona | `docs/guiones.md` |
+| Preguntas probables | `docs/preguntas_probables.md` |
+| Scripts que regeneran todo | `tools/build_notebook.py`, `tools/build_slides.py` |
+
+**Antes de exponer:** guardar el logo de la universidad como `notebook/logo_up.png` (el notebook lo muestra si existe) y verificar la fecha de la portada.
+
+Regenerar: `pip install scikit-learn matplotlib nbformat nbconvert ipykernel python-pptx`, luego
+`python tools/build_notebook.py && jupyter nbconvert --to notebook --execute --inplace notebook/knn_no_supervisado_digitos.ipynb` y `python tools/build_slides.py` (ejecutar los scripts desde `tools/`).
