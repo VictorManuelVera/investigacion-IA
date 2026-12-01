@@ -5,23 +5,23 @@ C = []
 md = lambda s: C.append(nbf.v4.new_markdown_cell(s.strip("\n")))
 code = lambda s: C.append(nbf.v4.new_code_cell(s.strip("\n")))
 
-md("""
-# Buscador de dígitos escritos a mano con k-NN **no supervisado**
-
-**Universidad del Pacífico · Ingeniería de Sistemas**
-**Materia:** Inteligencia Artificial  **Profesor:** Wilman Quiñones
-**Integrantes:** Rodrigo Arturo Pérez Angulo · Andrés Fernando Fernández Riascos · Víctor Manuel Vera Angulo · Walter David Estupiñán Castillo
-**Fecha:** diciembre de 2026
-""")
 code("""
 # Logo de la universidad: guarde el archivo como "logo_up.png" junto a este notebook.
 # Si no existe, solo se muestra el encabezado de texto.
 import os
 from IPython.display import Image, display
 if os.path.exists("logo_up.png"):
-    display(Image("logo_up.png", width=220))
+    display(Image("logo_up.png", width=180))
 else:
     print("(Coloque logo_up.png junto al notebook para mostrar el logo de la Universidad del Pacífico)")
+""")
+md("""
+# Buscador de dígitos escritos a mano con k-NN **no supervisado**
+
+**Universidad del Pacífico · Ingeniería de Sistemas**  
+**Materia:** Inteligencia Artificial  \n**Profesor:** Wilman Quiñones
+**Integrantes:**  \nVíctor Manuel Vera Angulo  \nAndrés Fernando Fernández Riascos  \nRodrigo Arturo Pérez Angulo  \nWalter David Estupiñán Castillo  
+**Fecha:** diciembre de 2026
 """)
 md("""
 ## 1. Descripción del problema y del dataset

@@ -57,8 +57,9 @@ box(s, 0, 0, 13.333, 7.5, NAVY, shape=MSO_SHAPE.RECTANGLE)
 box(s, 0.8, 2.0, 0.12, 2.2, GOLD, shape=MSO_SHAPE.RECTANGLE)
 tb(s, 1.15, 1.85, 11, 1.8, ["Buscador de dígitos escritos a mano", "con k-NN no supervisado"], 44, True, WHITE)
 tb(s, 1.15, 3.75, 11, 0.6, "«¿Cómo encuentra una máquina imágenes parecidas sin que nadie le diga qué número es?»", 20, False, RGBColor(0xCF,0xDD,0xEC))
-tb(s, 1.15, 5.1, 11.5, 1.6, ["Universidad del Pacífico · Ingeniería de Sistemas · Inteligencia Artificial · Prof. Wilman Quiñones",
-    "Rodrigo Pérez · Andrés Fernández · Víctor Vera · Walter Estupiñán"], 18, False, WHITE)
+tb(s, 1.15, 5.0, 11.5, 2.0, ["Universidad del Pacífico · Ingeniería de Sistemas · Inteligencia Artificial · Prof. Wilman Quiñones",
+    "Víctor Manuel Vera Angulo · Andrés Fernando Fernández Riascos", "Rodrigo Arturo Pérez Angulo · Walter David Estupiñán Castillo"], 18, False, WHITE)
+s.shapes.add_picture("../notebook/logo_up.png", Inches(10.9), Inches(0.5), height=Inches(2.0))
 
 # 2 El problema
 s = slide("El problema", "Rodrigo", G["Rodrigo"][1])
