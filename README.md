@@ -9,7 +9,7 @@ Exposición de Inteligencia Artificial (Universidad del Pacífico · Ing. de Sis
 | Diapositivas (10) con guion en las notas, sobre la plantilla azul | `presentacion/Exposicion_kNN_no_supervisado.pptx` (plantilla: `presentacion/plantilla_azul_IA.pptx`) |
 | Guion por persona | `docs/guiones.md` |
 | Preguntas probables | `docs/preguntas_probables.md` |
-| Scripts que regeneran todo | `tools/build_notebook.py`, `tools/build_slides.py` (+ `tools/guiones.py`) |
+| Scripts que regeneran todo | `tools/build_notebook.py`, `tools/build_slides.py` (+ `tools/guiones.py`, `tools/make_figs_slides.py` para las figuras oscuras de `presentacion/figuras/`) |
 
 **Antes de exponer:** guardar el logo de la universidad como `notebook/logo_up.png` (el notebook lo muestra si existe) y verificar la fecha de la portada.
 

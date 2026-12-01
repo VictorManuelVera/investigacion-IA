@@ -18,12 +18,14 @@ from guiones import G, G_ROLES
 K = 1.5
 HEAD = os.environ.get("FONT_TEST") or "Mokoto"            # títulos (fuente de la plantilla)
 BODY = os.environ.get("FONT_TEST") or "TT Chocolates"     # texto (fuente de la plantilla)
-FIG = "../notebook/figuras/"
+FIGS = "../presentacion/figuras/"
 TPL = "../presentacion/plantilla_azul_IA.pptx"
 OUT = "../presentacion/Exposicion_kNN_no_supervisado.pptx"
 
-WHITE = RGBColor(255, 255, 255); CYAN = RGBColor(0x7F, 0xD4, 0xFF); GOLD = RGBColor(0xFF, 0xD3, 0x7A)
-GREEN = RGBColor(0x6F, 0xE3, 0x9A); RED = RGBColor(0xFF, 0x6B, 0x6B); SOFT = RGBColor(0xCF, 0xDD, 0xF2)
+# Paleta: azules de la plantilla + cian (acento principal) + violeta y turquesa (acentos secundarios).
+# Verde/rojo SOLO para "vecino correcto / equivocado".
+WHITE = RGBColor(255, 255, 255); CYAN = RGBColor(0x7F, 0xD4, 0xFF); VIOLET = RGBColor(0xB7, 0x9C, 0xFF); TEAL = RGBColor(0x5E, 0xE0, 0xD0)
+GOOD = RGBColor(0x5F, 0xD3, 0x9A); BAD = RGBColor(0xFF, 0x7A, 0x7A); SOFT = RGBColor(0xCF, 0xDD, 0xF2)
 NAVY = RGBColor(0x04, 0x14, 0x40); DEEP = RGBColor(0x0B, 0x2A, 0x63); WHITE_BG = RGBColor(255, 255, 255)
 
 prs = Presentation(TPL)
@@ -58,12 +60,10 @@ def tb(s, x, y, w, h, text="", size=16, bold=False, color=WHITE, align=PP_ALIGN.
             if spc: r._r.get_or_add_rPr().set("spc", str(spc))
     return t
 
-def pic(s, path, x, y, w, pad=0.08):
-    """Imagen sobre tarjeta blanca redondeada (las figuras del notebook tienen fondo blanco)."""
+def pic(s, path, x, y, w):
+    """Figura oscura de fondo transparente: se integra con el fondo de la plantilla."""
     iw, ih = Image.open(path).size; h = w * ih / iw
-    box(s, x - pad, y - pad, w + 2 * pad, h + 2 * pad, WHITE_BG, 1.0, radius=0.03)
-    s.shapes.add_picture(path, E(x), E(y), width=E(w))
-    return h
+    s.shapes.add_picture(path, E(x), E(y), width=E(w)); return h
 
 def title(s, text, who=None, centered=False, y=0.3, size=28, x=0.9, w=11.5):
     tb(s, x, y, w, 0.85, text, size, False, WHITE, PP_ALIGN.CENTER if centered else PP_ALIGN.LEFT, MSO_ANCHOR.MIDDLE, head=True)
@@ -128,18 +128,21 @@ s = S[2]; notes(2, G["Rodrigo"][1]); title(s, "El problema", "Rodrigo", True, y=
 box(s, 1.0, 1.75, 11.3, 1.0, DEEP, 0.75, line=CYAN)
 tb(s, 1.2, 1.75, 10.9, 1.0, "Dado un dígito escrito a mano, ¿cómo encuentra una máquina las imágenes más parecidas, sin que nadie le diga qué número es?", 17, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
 card(s, 1.0, 2.95, 3.6, 3.5, "¿Dónde se usa?", ["• Buscar por imagen", "• Leer formularios, cheques y códigos postales", "• Detectar escrituras raras"], CYAN, 16)
-card(s, 4.85, 2.95, 3.6, 3.5, "¿Por qué es difícil?", ["• Cada persona escribe distinto", "• El mismo 3 tiene píxeles muy diferentes", "• No hay «respuesta correcta» que predecir"], GOLD, 16)
-card(s, 8.7, 2.95, 3.6, 3.5, "¿Cómo lo identificamos?", ["• Buscamos un caso sin etiqueta: solo «lo parecido»", "• Comparamos 2 candidatos: fraude con tarjetas vs. dígitos", "• Elegimos dígitos: cada variable es un píxel y se ve el resultado"], GREEN, 14, hs=13)
+card(s, 4.85, 2.95, 3.6, 3.5, "¿Por qué es difícil?", ["• Cada persona escribe distinto", "• El mismo 3 tiene píxeles muy diferentes", "• No hay «respuesta correcta» que predecir"], VIOLET, 16)
+card(s, 8.7, 2.95, 3.6, 3.5, "¿Cómo lo identificamos?", ["• Buscamos un caso sin etiqueta: solo «lo parecido»", "• Comparamos 2 candidatos: fraude con tarjetas vs. dígitos", "• Elegimos dígitos: cada variable es un píxel y se ve el resultado"], TEAL, 14, hs=13)
 
 # ===== 3 Los datos =====
 s = S[3]; notes(3, G["Rodrigo"][2]); title(s, "Los datos", "Rodrigo")
-h = pic(s, FIG + "ejemplos_digitos.png", 0.9, 1.3, 11.5)
+h = pic(s, FIGS + "ejemplos_oscuro.png", 0.9, 1.45, 11.5)
+box(s, 0.6, 1.2, 12.1, h + 0.5, WHITE, 0.08, line=RGBColor(0x8F, 0xB4, 0xE8))
+yst = 1.2 + h + 0.5 + 0.3
 for i, (big, small) in enumerate([("1.797", "imágenes de 8×8 píxeles"), ("64", "variables por imagen (píxeles)"), ("0 – 16", "intensidad de cada píxel"), ("10", "dígitos, ~180 de cada uno")]):
-    x = 0.6 + i * 3.06; box(s, x, 3.75, 2.9, 1.4, WHITE, 0.12, line=RGBColor(0x8F, 0xB4, 0xE8))
-    tb(s, x, 3.8, 2.9, 0.75, big, 30, False, CYAN, PP_ALIGN.CENTER, head=True); tb(s, x + 0.1, 4.55, 2.7, 0.6, small, 14, False, SOFT, PP_ALIGN.CENTER)
-box(s, 0.6, 5.4, 12.1, 1.4, DEEP, 0.8, line=CYAN)
-tb(s, 0.85, 5.4, 11.6, 1.4, [[("Idea clave: ", True, GOLD), ("cada imagen es un punto en 64 dimensiones; parecido = cercano.", True, WHITE)],
-    [("No hay variable objetivo: la etiqueta se guarda aparte y solo sirve para evaluar.", False, WHITE)]], 18, anchor=MSO_ANCHOR.MIDDLE)
+    x = 0.6 + i * 3.06; box(s, x, yst, 2.9, 1.55, WHITE, 0.12, line=RGBColor(0x8F, 0xB4, 0xE8))
+    tb(s, x, yst + 0.08, 2.9, 0.8, big, 32, False, CYAN, PP_ALIGN.CENTER, head=True); tb(s, x + 0.1, yst + 0.9, 2.7, 0.6, small, 15, False, SOFT, PP_ALIGN.CENTER)
+yid = yst + 1.55 + 0.3
+box(s, 0.6, yid, 12.1, 6.85 - yid, DEEP, 0.8, line=CYAN)
+tb(s, 0.85, yid, 11.6, 6.85 - yid, [[("Idea clave: ", True, CYAN), ("cada imagen es un punto en 64 dimensiones; parecido = cercano.", True, WHITE)],
+    [("No hay variable objetivo: la etiqueta se guarda aparte y solo sirve para evaluar.", False, WHITE)]], 19, anchor=MSO_ANCHOR.MIDDLE)
 tb(s, 0.6, 6.95, 12.1, 0.4, "Fuente: Alpaydin & Kaynak (1998), UCI Machine Learning Repository · versión de scikit-learn (load_digits)", 10, False, SOFT)
 
 # ===== 4 k-NN no supervisado =====
@@ -149,19 +152,19 @@ tb(s, 1.25, 1.7, 10.8, 1.75, [[("Qué es: ", True, CYAN), ("guarda la base; ante
     [("Para qué: ", True, CYAN), ("buscar similares · recomendar · detectar atípicos", False, WHITE)],
     [("Cuándo: ", True, CYAN), ("«parecido» se mide con una distancia y la base no es gigante", False, WHITE)]], 15, anchor=MSO_ANCHOR.MIDDLE)
 tb(s, 1.0, 3.55, 11.3, 0.5, "¿Por qué k-NN y no otra cosa?", 19, True, CYAN)
-card(s, 1.0, 4.1, 5.55, 2.35, "¿Y K-Means?", ["Agrupa en grupos fijos y devuelve un grupo.", "Nosotros queremos las imágenes más parecidas a la mía."], GOLD, 15)
-card(s, 6.75, 4.1, 5.55, 2.35, "¿Y un clasificador?", ["Necesita etiquetas y devuelve un número.", "Nosotros queremos ejemplos, y no usamos etiquetas."], RED, 15)
+card(s, 1.0, 4.1, 5.55, 2.35, "¿Y K-Means?", ["Agrupa en grupos fijos y devuelve un grupo.", "Nosotros queremos las imágenes más parecidas a la mía."], VIOLET, 15)
+card(s, 6.75, 4.1, 5.55, 2.35, "¿Y un clasificador?", ["Necesita etiquetas y devuelve un número.", "Nosotros queremos ejemplos, y no usamos etiquetas."], VIOLET, 15)
 
 # ===== 5 Cómo se evalúa =====
 s = S[5]; notes(5, G["Andrés"][1]); title(s, "¿Cómo se evalúa?", "Andrés", True, y=0.85, size=28)
 tb(s, 1.5, 1.7, 10.3, 0.85, [[("Precision@k", True, CYAN), (" = de los k vecinos que devuelve, ¿qué fracción es del mismo dígito que la consulta? (promedio sobre todas las consultas)", False, WHITE)]], 16)
 tb(s, 1.5, 2.65, 6, 0.4, "Ejemplo (ilustrativo): consulta = un 7, k = 5", 14, True, SOFT)
 for i, (d, ok) in enumerate([("7", 1), ("7", 1), ("7", 1), ("1", 0), ("7", 1)]):
-    x = 1.5 + i * 1.12; c = GREEN if ok else RED
+    x = 1.5 + i * 1.12; c = GOOD if ok else BAD
     box(s, x, 3.1, 1.0, 1.0, c, 0.22, line=c); tb(s, x, 3.1, 1.0, 1.0, d, 34, False, c, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, head=True)
-tb(s, 1.5, 4.25, 6.5, 0.5, "4 de 5 correctos → Precision@5 = 80 %", 17, True, GOLD)
-card(s, 7.7, 2.7, 4.0, 2.1, "Referencia: al azar", ["Hay 10 dígitos: devolver imágenes al azar daría ≈ 10 %."], GOLD, 14)
-tb(s, 1.5, 5.15, 10.3, 0.85, [[("La etiqueta nunca entra a la búsqueda: ", True, GOLD), ("el modelo solo ve píxeles; la etiqueta solo califica el resultado.", False, WHITE)]], 15, align=PP_ALIGN.CENTER)
+tb(s, 1.5, 4.25, 6.5, 0.5, "4 de 5 correctos → Precision@5 = 80 %", 17, True, CYAN)
+card(s, 7.7, 2.7, 4.0, 2.1, "Referencia: al azar", ["Hay 10 dígitos: devolver imágenes al azar daría ≈ 10 %."], VIOLET, 14)
+tb(s, 1.5, 5.15, 10.3, 0.85, [[("La etiqueta nunca entra a la búsqueda: ", True, CYAN), ("el modelo solo ve píxeles; la etiqueta solo califica el resultado.", False, WHITE)]], 15, align=PP_ALIGN.CENTER)
 
 # ===== 6 Ejemplo a mano =====
 s = S[6]; notes(6, G["Víctor"][0]); title(s, "Ejemplo a mano: la distancia", "Víctor")
@@ -181,32 +184,21 @@ for i in range(rows):
     tbl.rows[i].height = E(3.0 / rows)
     for j in range(4):
         c = tbl.cell(i, j); c.vertical_anchor = MSO_ANCHOR.MIDDLE
-        c.fill.solid(); c.fill.fore_color.rgb = RGBColor(0x1E, 0x5A, 0xA8) if i == 0 else (RGBColor(0x1F, 0x6B, 0x4A) if i <= 3 else RGBColor(0x14, 0x35, 0x7A))
+        c.fill.solid(); c.fill.fore_color.rgb = RGBColor(0x1E, 0x5A, 0xA8) if i == 0 else (RGBColor(0x0E, 0x6B, 0x8F) if i <= 3 else RGBColor(0x14, 0x35, 0x7A))
         for p in c.text_frame.paragraphs:
             p.alignment = PP_ALIGN.CENTER
             for r in p.runs: r.font.size = Pt(15 * K); r.font.name = BODY; r.font.bold = (i == 0 or (i <= 3 and j == 3)); r.font.color.rgb = WHITE
-tb(s, 0.7, 6.15, 6.1, 0.5, "k = 3 → los más cercanos: C, B y E", 16, True, GREEN)
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-fg, ax = plt.subplots(figsize=(5.2, 4.7)); ax.set_xlim(0, 7); ax.set_ylim(0, 6); ax.set_aspect("equal"); ax.grid(alpha=.3)
-for nme, x, y, _ in pts:
-    ok = nme in "CBE"
-    ax.scatter(x, y, s=170, color="#3B7A3B" if ok else "#888888", zorder=3); ax.annotate(nme, (x, y), (x + .15, y + .18), fontsize=16, fontweight="bold")
-    ax.plot([3, x], [3, y], color="#3B7A3B" if ok else "#BBBBBB", lw=1.5, ls="--", zorder=1)
-ax.scatter(3, 3, s=260, color="#C07A00", marker="*", zorder=4); ax.annotate("q = (3, 3)", (3, 3), (1.45, 3.35), fontsize=15, fontweight="bold", color="#C07A00")
-ax.set_xticks(range(8)); ax.set_yticks(range(7)); ax.tick_params(labelsize=13)
-for sp in ("top", "right"): ax.spines[sp].set_visible(False)
-fg.savefig("plano_q.png", dpi=200, bbox_inches="tight"); plt.close(fg)
-ph = pic(s, "plano_q.png", 7.4, 1.3, 5.2)
+tb(s, 0.7, 6.15, 6.1, 0.5, "k = 3 → los más cercanos: C, B y E", 16, True, CYAN)
+ph = pic(s, FIGS + "plano_oscuro.png", 7.4, 1.3, 5.2)
 tb(s, 7.3, 1.3 + ph + 0.2, 5.4, 0.7, "Con los dígitos es igual, pero la suma tiene 64 términos (uno por píxel).", 13, True, SOFT)
-os.remove("plano_q.png")
 
 # ===== 7 Parámetros e hiperparámetros =====
 s = S[7]; notes(7, G["Víctor"][1]); title(s, "Parámetros e hiperparámetros", "Víctor")
 card(s, 0.7, 1.3, 5.4, 1.6, "Parámetros: ninguno", ["k-NN es «perezoso»: no aprende pesos; fit solo guarda la base."], CYAN, 14)
-card(s, 0.7, 3.05, 5.4, 1.6, "Hiperparámetros", ["Los fijamos nosotros: k · métrica de distancia · algoritmo de búsqueda"], GOLD, 14)
-box(s, 0.7, 4.85, 2.6, 1.95, RED, 0.2, line=RED); tb(s, 0.8, 4.9, 2.4, 1.9, [[("k pequeño (1)", True, RED)], "Depende de una sola imagen, sensible al ruido: sobreajuste"], 13)
-box(s, 3.5, 4.85, 2.6, 1.95, GOLD, 0.2, line=GOLD); tb(s, 3.6, 4.9, 2.4, 1.9, [[("k grande (15–20)", True, GOLD)], "Mezcla dígitos distintos: subajuste"], 13)
-ph = pic(s, FIG + "precision_vs_k.png", 6.6, 1.3, 5.9)
+card(s, 0.7, 3.05, 5.4, 1.6, "Hiperparámetros", ["Los fijamos nosotros: k · métrica de distancia · algoritmo de búsqueda"], VIOLET, 14)
+card(s, 0.7, 4.85, 2.6, 1.95, "k pequeño (1)", ["Depende de una sola imagen, sensible al ruido: sobreajuste"], VIOLET, 12, hs=14)
+card(s, 3.5, 4.85, 2.6, 1.95, "k grande (15–20)", ["Mezcla dígitos distintos: subajuste"], TEAL, 12, hs=14)
+ph = pic(s, FIGS + "precision_vs_k_oscuro.png", 6.6, 1.3, 5.9)
 tb(s, 6.5, 1.3 + ph + 0.2, 6.1, 1.4, [[("Elegimos k = 5 y distancia euclidiana", True, CYAN)], "Varios resultados con precisión alta (97,1 % en validación). Regularización: no aplica; lo que suaviza es subir k."], 14)
 
 # ===== 8 Preparación y partición (tarjetas de vidrio de la plantilla) =====
@@ -216,15 +208,15 @@ for sh in s.shapes:   # redimensionar las dos tarjetas de vidrio de la plantilla
     if sh.name == "Freeform 4": sh.left, sh.top, sh.width, sh.height = E(6.75), E(1.7), E(5.95), E(5.0)
 tb(s, 0.85, 1.8, 5.5, 0.55, "¿Escalamos los píxeles?", 17, True, NAVY, PP_ALIGN.CENTER, head=False)
 tb(s, 0.85, 2.3, 5.5, 0.4, "Precision@5 en validación cruzada", 12, False, NAVY, PP_ALIGN.CENTER)
-for i, (nme, v, c) in enumerate([("Sin escalar", 97.1, RGBColor(0x1F, 0x8A, 0x4C)), ("MinMax", 97.0, RGBColor(0x55, 0x66, 0x88)), ("StandardScaler", 94.8, RGBColor(0xC0, 0x2B, 0x2B))]):
-    y = 2.85 + i * 0.62; tb(s, 0.85, y, 1.9, 0.5, nme, 12, True, NAVY, anchor=MSO_ANCHOR.MIDDLE)
+for i, (nme, v, c) in enumerate([("Sin escalar", 97.1, RGBColor(0x1F, 0x4E, 0x9A)), ("MinMax", 97.0, RGBColor(0x7F, 0x93, 0xBD)), ("StandardScaler", 94.8, RGBColor(0x7F, 0x93, 0xBD))]):
+    y = 2.9 + i * 0.8; tb(s, 0.85, y, 1.9, 0.5, nme, 12, True, NAVY, anchor=MSO_ANCHOR.MIDDLE)
     w = 2.0 * (v - 90) / 8; box(s, 2.8, y + 0.07, w, 0.38, c, 1.0, shape=MSO_SHAPE.RECTANGLE); tb(s, 2.85 + w, y, 1.1, 0.5, f"{v:.1f} %".replace(".", ","), 13, True, NAVY, anchor=MSO_ANCHOR.MIDDLE)
-tb(s, 0.85, 4.8, 5.5, 1.8, [[("No escalamos. ", True, RGBColor(0x1F, 0x8A, 0x4C)), ("Los píxeles ya están en la misma escala (0–16); estandarizar amplifica el ruido de los bordes.", False, NAVY)]], 13)
+tb(s, 0.85, 5.4, 5.5, 1.3, [[("No escalamos. ", True, RGBColor(0x1F, 0x4E, 0x9A)), ("Los píxeles ya están en la misma escala (0–16); estandarizar amplifica el ruido de los bordes.", False, NAVY)]], 14)
 tb(s, 7.0, 1.8, 5.5, 0.55, "Partición 80 / 20 (estratificada)", 17, True, NAVY, PP_ALIGN.CENTER)
-box(s, 7.0, 2.6, 5.45, 0.95, RGBColor(0x1F, 0x4E, 0x9A), 1.0, shape=MSO_SHAPE.RECTANGLE); tb(s, 7.0, 2.6, 5.45, 0.95, "1.437 imágenes = base del buscador (80 %)", 14, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-box(s, 7.0, 3.65, 2.2, 0.8, RGBColor(0xB5, 0x6A, 0x00), 1.0, shape=MSO_SHAPE.RECTANGLE); tb(s, 7.0, 3.65, 2.2, 0.8, "360 consultas (20 %)", 12, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-tb(s, 9.3, 3.62, 3.2, 0.9, "Se usan una sola vez, al final.", 13, True, NAVY, anchor=MSO_ANCHOR.MIDDLE)
-tb(s, 7.0, 4.75, 5.45, 1.8, [[("Validación cruzada de 5 pliegues ", True, NAVY), ("sobre la base: escoge preprocesamiento, métrica y k.", False, NAVY)]], 13)
+box(s, 7.0, 2.8, 5.45, 1.15, RGBColor(0x1F, 0x4E, 0x9A), 1.0, shape=MSO_SHAPE.RECTANGLE); tb(s, 7.0, 2.8, 5.45, 1.15, "1.437 imágenes = base del buscador (80 %)", 14, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+box(s, 7.0, 4.15, 2.2, 1.0, RGBColor(0x0E, 0x7F, 0xA6), 1.0, shape=MSO_SHAPE.RECTANGLE); tb(s, 7.0, 4.15, 2.2, 1.0, "360 consultas (20 %)", 12, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+tb(s, 9.3, 4.15, 3.2, 1.0, "Se usan una sola vez, al final.", 13, True, NAVY, anchor=MSO_ANCHOR.MIDDLE)
+tb(s, 7.0, 5.4, 5.45, 1.3, [[("Validación cruzada de 5 pliegues ", True, NAVY), ("sobre la base: escoge preprocesamiento, métrica y k.", False, NAVY)]], 14)
 
 # ===== 9 Resultados =====
 s = S[9]; notes(9, G["Walter"][1]); title(s, "Resultados", "Walter")
@@ -232,7 +224,7 @@ box(s, 0.7, 1.3, 3.7, 2.1, DEEP, 0.85, line=CYAN); tb(s, 0.7, 1.35, 3.7, 1.2, "9
 tb(s, 0.8, 2.55, 3.5, 0.8, "Precision@5 en 360 consultas nuevas", 13, False, WHITE, PP_ALIGN.CENTER)
 box(s, 0.7, 3.55, 3.7, 1.25, WHITE, 0.12, line=RGBColor(0x8F, 0xB4, 0xE8)); tb(s, 0.7, 3.55, 3.7, 0.8, "≈ 10 %", 28, False, SOFT, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, head=True); tb(s, 0.8, 4.3, 3.5, 0.45, "si fuera al azar", 13, False, SOFT, PP_ALIGN.CENTER)
 tb(s, 0.7, 5.0, 3.8, 2.3, ["• 94,2 % de las consultas: los 5 vecinos correctos", "• Mejor: 7 (100 %) · Peor: 8 (88,6 %)", "• Un 8 delgado se parece a un 1"], 14)
-ph = pic(s, FIG + "fig1_vecinos.png", 4.85, 1.3, 7.75)
+ph = pic(s, FIGS + "fig1_oscuro.png", 4.85, 1.3, 7.75)
 tb(s, 4.75, 1.3 + ph + 0.2, 7.95, 1.0, [[("Interpretación: ", True, CYAN), ("solo con píxeles, sin ver una etiqueta, el buscador encuentra el mismo dígito casi siempre. Fallo (rojo): un 8 estrecho.", False, WHITE)]], 13)
 
 # ===== 10 Cierre =====
