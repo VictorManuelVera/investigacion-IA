@@ -1,30 +1,38 @@
 """Genera notebook/knn_no_supervisado_digitos.ipynb (luego se ejecuta con nbconvert)."""
 import nbformat as nbf
+
+import base64, io
+from PIL import Image as _PIL
+_im = _PIL.open("../notebook/logo_up.png"); _im.thumbnail((260, 260)); _buf = io.BytesIO(); _im.save(_buf, "PNG")
+LOGO_B64 = base64.b64encode(_buf.getvalue()).decode()
+
+# HTML/CSS solo en celdas Markdown (portada y encabezados de sección). Las celdas de código no llevan HTML/CSS.
+def banner(num, titulo):
+    return ('<div style="background:linear-gradient(90deg,#1F4E79,#2F6EA5);color:#fff;padding:14px 22px;'
+            'border-left:8px solid #C07A00;border-radius:6px;margin:22px 0 10px 0;font-family:Segoe UI,Calibri,Arial,sans-serif;">'
+            f'<span style="color:#FFD37A;font-weight:700;font-size:20px;margin-right:10px;">{num}</span>'
+            f'<span style="font-size:22px;font-weight:600;">{titulo}</span></div>\n\n')
+
+PORTADA = f"""<div style="background:linear-gradient(135deg,#1F4E79 0%,#2F6EA5 100%);color:#fff;border-radius:12px;padding:32px 36px;font-family:Segoe UI,Calibri,Arial,sans-serif;border-bottom:8px solid #C07A00;">
+<div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+<img src="data:image/png;base64,{LOGO_B64}" width="130" alt="Logo Universidad del Pacífico" style="flex:none;"/>
+<div style="flex:1;min-width:260px;color:#fff;">
+<div style="font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:#FFD37A;font-weight:600;">Universidad del Pacífico · Ingeniería de Sistemas</div>
+<div style="font-size:30px;font-weight:700;line-height:1.2;margin:8px 0 6px 0;color:#fff;">Buscador de dígitos escritos a mano con k-NN no supervisado</div>
+<div style="font-size:16px;font-style:italic;color:#DCE8F5;">¿Cómo encuentra una máquina las imágenes más parecidas, sin que nadie le diga qué número es?</div>
+</div></div>
+<hr style="border:none;border-top:1px solid rgba(255,255,255,.35);margin:20px 0 14px 0;"/>
+<div style="display:flex;gap:40px;flex-wrap:wrap;font-size:15px;line-height:1.7;color:#fff;">
+<div style="color:#fff;"><b style="color:#FFD37A;">Materia:</b> Inteligencia Artificial<br/><b style="color:#FFD37A;">Profesor:</b> Wilman Quiñones<br/><b style="color:#FFD37A;">Fecha:</b> diciembre de 2026</div>
+<div style="color:#fff;"><b style="color:#FFD37A;">Integrantes:</b><br/>Víctor Manuel Vera Angulo<br/>Andrés Fernando Fernández Riascos<br/>Rodrigo Arturo Pérez Angulo<br/>Walter David Estupiñán Castillo</div>
+</div></div>"""
 nb = nbf.v4.new_notebook()
 C = []
 md = lambda s: C.append(nbf.v4.new_markdown_cell(s.strip("\n")))
 code = lambda s: C.append(nbf.v4.new_code_cell(s.strip("\n")))
 
-code("""
-# Logo de la universidad: guarde el archivo como "logo_up.png" junto a este notebook.
-# Si no existe, solo se muestra el encabezado de texto.
-import os
-from IPython.display import Image, display
-if os.path.exists("logo_up.png"):
-    display(Image("logo_up.png", width=180))
-else:
-    print("(Coloque logo_up.png junto al notebook para mostrar el logo de la Universidad del Pacífico)")
-""")
-md("""
-# Buscador de dígitos escritos a mano con k-NN **no supervisado**
-
-**Universidad del Pacífico · Ingeniería de Sistemas**  
-**Materia:** Inteligencia Artificial  \n**Profesor:** Wilman Quiñones
-**Integrantes:**  \nVíctor Manuel Vera Angulo  \nAndrés Fernando Fernández Riascos  \nRodrigo Arturo Pérez Angulo  \nWalter David Estupiñán Castillo  
-**Fecha:** diciembre de 2026
-""")
-md("""
-## 1. Descripción del problema y del dataset
+md(PORTADA)
+md(banner("1","Descripción del problema y del dataset") + """
 
 **Pregunta guía:** *dado un dígito escrito a mano, ¿cómo encuentra una máquina las imágenes más parecidas, sin que nadie le diga qué número es?*
 
@@ -41,8 +49,7 @@ md("""
 
 **Idea clave:** cada imagen es un punto en un espacio de 64 dimensiones; "parecido" = "cercano".
 """)
-md("""
-## 2. Objetivos
+md(banner("2","Objetivos") + """
 
 **General.** Construir un buscador de dígitos manuscritos similares con k-NN no supervisado y evaluar qué tan bien recupera imágenes del mismo número usando solo los píxeles.
 
@@ -52,7 +59,7 @@ md("""
 3. Medir el desempeño final con consultas nuevas usando *Precision@k*.
 4. Interpretar los resultados: qué dígitos se confunden y cuáles imágenes son atípicas.
 """)
-md("## 3. Realización\n### 3.1 Carga y exploración")
+md(banner("3","Realización") + "### 3.1 Carga y exploración")
 code("""
 import time, os
 import numpy as np, pandas as pd
@@ -218,8 +225,7 @@ for alg in ("brute", "kd_tree", "ball_tree"):
 print("Tiempo para 360 consultas (ms; depende del computador):")
 print(pd.Series(t).round(1).to_string())
 """)
-md("""
-## 4. Resultados
+md(banner("4","Resultados") + """
 ### 4.1 Figura 1: consulta y sus 5 vecinos
 
 Cada fila es una consulta (izquierda) seguida de sus 5 vecinos con la distancia euclidiana. En **rojo**, los vecinos que son de otro dígito.
@@ -272,8 +278,7 @@ for r, (grupo, nombre) in enumerate([(tip, "Más típicas"), (ati, "Más atípic
 plt.suptitle("Figura 2. Las 8 imágenes más típicas y las 8 más atípicas de la base (d5 = distancia al 5.º vecino)", y=1.02)
 plt.savefig("figuras/fig2_atipicos.png", bbox_inches="tight", dpi=200); plt.show()
 """)
-md("""
-## 5. Interpretación y conclusiones
+md(banner("5","Interpretación y conclusiones") + """
 
 1. **Funciona con solo píxeles.** Con consultas nuevas, el 97,7 % de los vecinos devueltos es del mismo dígito (Precision@5), contra ≈ 10 % si se eligiera al azar. En el 94,2 % de las consultas los 5 vecinos son correctos y en el 98,3 % al menos 3 de 5. El modelo nunca vio una etiqueta.
 2. **La decisión de preparación importó.** No escalar fue lo mejor: los píxeles ya comparten escala y estandarizar amplifica el ruido de los bordes (94,8 % vs. 97,1 %).
@@ -282,7 +287,7 @@ md("""
 5. **Atípicos.** En la base, las imágenes cuyo 5.º vecino está lejos son escrituras raras; en las 10 más atípicas solo el 86 % de los vecinos es del mismo dígito (97,6 % en el resto). La distancia sirve para detectar consultas poco confiables sin usar etiquetas.
 6. **Límites.** k-NN guarda toda la base y compara contra ella en cada consulta. Con 64 dimensiones usa fuerza bruta; los árboles (kd/ball) no ayudan aquí (maldición de la dimensionalidad). Las imágenes son de 8×8 y de pocas personas; con fotos reales o más escritores habría que representar las imágenes de otra forma (p. ej., con una red neuronal) antes de buscar vecinos.
 
-## 6. Referencias
+""" + banner("6","Referencias") + """
 
 Alpaydin, E., & Kaynak, C. (1998). *Optical recognition of handwritten digits* [Conjunto de datos]. UCI Machine Learning Repository. https://doi.org/10.24432/C50P49
 
