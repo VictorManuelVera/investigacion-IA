@@ -1,5 +1,17 @@
-"""Genera notebook/knn_no_supervisado_digitos.ipynb (luego se ejecuta con nbconvert)."""
+"""Genera el notebook (luego se ejecuta con nbconvert). Dos versiones:
+
+  python build_notebook.py limpio   -> notebook/knn_no_supervisado_digitos.ipynb         (para Colab: Markdown puro, SIN HTML/CSS en ninguna celda)
+  python build_notebook.py diseno   -> notebook/knn_no_supervisado_digitos_diseno.ipynb  (diseño completo: el HTML/CSS va en celdas de código ocultas,
+                                                                                         porque Colab descarta los estilos de las celdas de texto)
+"""
+import sys
 import nbformat as nbf
+MODE = sys.argv[1] if len(sys.argv) > 1 else "limpio"
+assert MODE in ("limpio", "diseno")
+
+def H(html, md, label):
+    """Bloque con dos versiones: HTML con estilos (modo diseno) y Markdown puro (modo limpio)."""
+    return f"\x00{label}\x01{html}\x01{md}\x02"
 
 import base64, io
 from PIL import Image as _PIL
@@ -8,25 +20,29 @@ LOGO_B64 = base64.b64encode(_buf.getvalue()).decode()
 
 # HTML/CSS solo en celdas Markdown (portada y encabezados de sección). Las celdas de código no llevan HTML/CSS.
 def banner(num, titulo):
-    return ('<div style="background:linear-gradient(90deg,#0B2A63,#1F4E9A);color:#fff;padding:14px 22px;'
+    html = ('<div style="background:linear-gradient(90deg,#0B2A63,#1F4E9A);color:#fff;padding:14px 22px;'
             'border-left:8px solid #7FD4FF;border-radius:6px;margin:22px 0 10px 0;font-family:Segoe UI,Calibri,Arial,sans-serif;">'
             f'<span style="color:#7FD4FF;font-weight:700;font-size:20px;margin-right:10px;">{num}</span>'
-            f'<span style="font-size:22px;font-weight:600;">{titulo}</span></div>\n\n')
+            f'<span style="font-size:22px;font-weight:600;">{titulo}</span></div>')
+    return H(html, f"## {num}. {titulo}\n\n", f"Sección {num}")
 
 
-def callout(titulo, cuerpo, acento="#1F4E9A"):
+def callout(titulo, cuerpo, md, acento="#1F4E9A"):
     """Recuadro de decisión (HTML/CSS solo en celdas Markdown)."""
-    return (f'<div style="background:#EAF2FF;border-left:6px solid {acento};border-radius:6px;padding:12px 18px;margin:10px 0;'
+    html = (f'<div style="background:#EAF2FF;border-left:6px solid {acento};border-radius:6px;padding:12px 18px;margin:10px 0;'
             f'color:#0B2A63;font-family:Segoe UI,Calibri,Arial,sans-serif;font-size:15px;line-height:1.55;">'
             f'<div style="font-weight:700;font-size:16px;margin-bottom:4px;color:{acento};">{titulo}</div>{cuerpo}</div>')
+    return H(html, md, titulo.split(":")[0])
 
 def kpis(items):
     """Fila de cifras destacadas (HTML/CSS solo en celdas Markdown)."""
     c = "".join(f'<div style="flex:1;min-width:150px;background:linear-gradient(135deg,#0B2A63,#1F4E9A);border-radius:10px;padding:14px 10px;text-align:center;">'
                 f'<div style="font-size:30px;font-weight:700;color:#7FD4FF;">{v}</div><div style="font-size:13px;color:#DCE8F5;">{t}</div></div>' for v, t in items)
-    return f'<div style="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px 0;font-family:Segoe UI,Calibri,Arial,sans-serif;">{c}</div>\n\n'
+    html = f'<div style="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px 0;font-family:Segoe UI,Calibri,Arial,sans-serif;">{c}</div>'
+    tabla = "| " + " | ".join(f"**{v}**" for v, _ in items) + " |\n|" + "---|" * len(items) + "\n| " + " | ".join(t for _, t in items) + " |\n\n"
+    return H(html, tabla, "Cifras clave")
 
-PORTADA = f"""<div style="background:linear-gradient(135deg,#0B2A63 0%,#1F4E9A 100%);color:#fff;border-radius:12px;padding:32px 36px;font-family:Segoe UI,Calibri,Arial,sans-serif;border-bottom:8px solid #7FD4FF;">
+_PORTADA_HTML = f"""<div style="background:linear-gradient(135deg,#0B2A63 0%,#1F4E9A 100%);color:#fff;border-radius:12px;padding:32px 36px;font-family:Segoe UI,Calibri,Arial,sans-serif;border-bottom:8px solid #7FD4FF;">
 <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
 <img src="data:image/png;base64,{LOGO_B64}" width="130" alt="Logo Universidad del Pacífico" style="flex:none;"/>
 <div style="flex:1;min-width:260px;color:#fff;">
@@ -39,9 +55,47 @@ PORTADA = f"""<div style="background:linear-gradient(135deg,#0B2A63 0%,#1F4E9A 1
 <div style="color:#fff;"><b style="color:#7FD4FF;">Materia:</b> Inteligencia Artificial<br/><b style="color:#7FD4FF;">Profesor:</b> Wilman Quiñones<br/><b style="color:#7FD4FF;">Fecha:</b> diciembre de 2026</div>
 <div style="color:#fff;"><b style="color:#7FD4FF;">Integrantes:</b><br/>Víctor Manuel Vera Angulo<br/>Andrés Fernando Fernández Riascos<br/>Rodrigo Arturo Pérez Angulo<br/>Walter David Estupiñán Castillo</div>
 </div></div>"""
+PORTADA = H(_PORTADA_HTML, """# Buscador de dígitos escritos a mano con k-NN **no supervisado**
+
+*¿Cómo encuentra una máquina las imágenes más parecidas, sin que nadie le diga qué número es?*
+
+**Universidad del Pacífico · Ingeniería de Sistemas**  
+**Materia:** Inteligencia Artificial  
+**Profesor:** Wilman Quiñones  
+**Fecha:** diciembre de 2026
+
+**Integrantes:**  
+Víctor Manuel Vera Angulo  
+Andrés Fernando Fernández Riascos  
+Rodrigo Arturo Pérez Angulo  
+Walter David Estupiñán Castillo
+""", "Portada")
+LOGO_CELDA = ('#@title Logo { display-mode: "form" }\nimport base64\nfrom IPython.display import Image, display\n'
+              f'display(Image(data=base64.b64decode("{LOGO_B64}"), width=150))')
 nb = nbf.v4.new_notebook()
 C = []
-md = lambda s: C.append(nbf.v4.new_markdown_cell(s.strip("\n")))
+def _md(s):
+    if s.strip("\n"): C.append(nbf.v4.new_markdown_cell(s.strip("\n")))
+
+def md(s):
+    """Celda de texto. Los bloques H(...) se emiten según el modo (Markdown puro o celda de código oculta con el HTML)."""
+    import re
+    partes = re.split(r"\x00(.*?)\x01(.*?)\x01(.*?)\x02", s, flags=re.S)       # texto, (etiqueta, html, md), texto, ...
+    if MODE == "limpio":
+        buf = partes[0]
+        for i in range(1, len(partes), 4):
+            etiqueta, _, texto_md, resto = partes[i:i + 4]
+            if etiqueta == "Portada":
+                C.append(nbf.v4.new_code_cell(LOGO_CELDA))
+            buf += texto_md + resto
+        _md(buf)
+    else:
+        _md(partes[0])
+        for i in range(1, len(partes), 4):
+            etiqueta, html, _, resto = partes[i:i + 4]
+            c = nbf.v4.new_code_cell(f'#@title {etiqueta} {{ display-mode: "form" }}\nfrom IPython.display import HTML, display\ndisplay(HTML("""{html}"""))')
+            c.metadata["cellView"] = "form"; C.append(c)
+            _md(resto)
 code = lambda s: C.append(nbf.v4.new_code_cell(s.strip("\n")))
 
 md(PORTADA)
@@ -158,7 +212,8 @@ tab_esc = pd.DataFrame({"Precision@5 (CV)": {n: cv_precision(5, "euclidean", s) 
 print((tab_esc * 100).round(1).astype(str) + " %")
 """)
 md(callout("Decisión: no se escala",
-    "Todos los píxeles ya están en la misma escala (0 a 16). Estandarizar le da el mismo peso a píxeles de los bordes que casi nunca se encienden y <b>amplifica su ruido</b>, lo que empeora el resultado."))
+    "Todos los píxeles ya están en la misma escala (0 a 16). Estandarizar le da el mismo peso a píxeles de los bordes que casi nunca se encienden y <b>amplifica su ruido</b>, lo que empeora el resultado.",
+    md="> **Decisión: no se escala.** Todos los píxeles ya están en la misma escala (0 a 16). Estandarizar le da el mismo peso a píxeles de los bordes que casi nunca se encienden y **amplifica su ruido**, lo que empeora el resultado.\n"))
 md("### 3.5 Validación cruzada: métrica de distancia y valor de *k*")
 code("""
 ks = [1, 3, 5, 10, 15, 20]
@@ -186,10 +241,19 @@ md(callout("Decisión: distancia euclidiana y k = 5",
     "<li>La euclidiana (97,1 %) supera a coseno (96,8 %) y Manhattan (96,1 %).</li>"
     "<li><b>k = 1</b> da el valor más alto, pero depende de <b>una sola imagen</b>: es sensible al ruido (≈ <b>sobreajuste</b>). Un buscador que devuelve un solo resultado tampoco es útil.</li>"
     "<li><b>k grande</b> (15, 20) mezcla vecinos de otros dígitos y la precisión cae (≈ <b>subajuste</b>).</li>"
-    "<li><b>k = 5</b> devuelve varios resultados y conserva una precisión alta. Es un compromiso entre ambos extremos, no el máximo absoluto de la curva.</li></ul>") + "\n\n" +
+    "<li><b>k = 5</b> devuelve varios resultados y conserva una precisión alta. Es un compromiso entre ambos extremos, no el máximo absoluto de la curva.</li></ul>",
+    md="""> **Decisión: distancia euclidiana y k = 5**
+>
+> - La euclidiana (97,1 %) supera a coseno (96,8 %) y Manhattan (96,1 %).
+> - **k = 1** da el valor más alto, pero depende de **una sola imagen**: es sensible al ruido (≈ **sobreajuste**). Un buscador que devuelve un solo resultado tampoco es útil.
+> - **k grande** (15, 20) mezcla vecinos de otros dígitos y la precisión cae (≈ **subajuste**).
+> - **k = 5** devuelve varios resultados y conserva una precisión alta. Es un compromiso entre ambos extremos, no el máximo absoluto de la curva.
+""") + "\n\n" +
     callout("Parámetros e hiperparámetros",
     "k-NN es un método <i>perezoso</i>: no tiene parámetros que se aprendan (pesos); <code>fit</code> solo guarda la base. Los <b>hiperparámetros</b> son <i>k</i>, la métrica y el algoritmo de búsqueda. "
-    "La regularización no aplica (no hay pesos); lo que suaviza el resultado es subir <i>k</i>.", "#6B4FD0"))
+    "La regularización no aplica (no hay pesos); lo que suaviza el resultado es subir <i>k</i>.",
+    md="""> **Parámetros e hiperparámetros.** k-NN es un método *perezoso*: no tiene parámetros que se aprendan (pesos); `fit` solo guarda la base. Los **hiperparámetros** son *k*, la métrica y el algoritmo de búsqueda. La regularización no aplica (no hay pesos); lo que suaviza el resultado es subir *k*.
+""", acento="#6B4FD0"))
 md("### 3.6 Prueba final (una sola vez, con las 360 consultas)")
 code("""
 nn = NearestNeighbors(n_neighbors=5, metric="euclidean", algorithm="auto").fit(Xtr)
@@ -356,4 +420,4 @@ scikit-learn. (s. f.). *sklearn.neighbors.NearestNeighbors*. https://scikit-lear
 """)
 nb["cells"] = C
 nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
-nbf.write(nb, "../notebook/knn_no_supervisado_digitos.ipynb")
+nbf.write(nb, "../notebook/knn_no_supervisado_digitos.ipynb" if MODE == "limpio" else "../notebook/knn_no_supervisado_digitos_diseno.ipynb")

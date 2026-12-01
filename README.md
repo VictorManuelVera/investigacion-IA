@@ -35,15 +35,24 @@ Todos con `random_state=42`; salen del notebook ejecutado.
 
 | Qué | Dónde |
 |---|---|
-| **Notebook ejecutado** (Colab / Jupyter): portada, descripción, objetivos, realización, resultados, interpretación y referencias | [`notebook/knn_no_supervisado_digitos.ipynb`](notebook/knn_no_supervisado_digitos.ipynb) |
+| **Notebook para Colab** (ejecutado): Markdown puro, **sin HTML ni CSS en ninguna celda**. El logo va en una celda de código con `IPython.display.Image` (sin subir archivos) | [`notebook/knn_no_supervisado_digitos.ipynb`](notebook/knn_no_supervisado_digitos.ipynb) |
+| Notebook con el **diseño completo** (ejecutado): el HTML y CSS van en celdas de código ocultas (`#@title … display-mode: "form"`) porque Colab descarta los estilos de las celdas de texto | [`notebook/knn_no_supervisado_digitos_diseno.ipynb`](notebook/knn_no_supervisado_digitos_diseno.ipynb) |
 | Figuras del notebook (fondo blanco) | [`notebook/figuras/`](notebook/figuras/) |
-| Logo de la universidad (lo usa la portada del notebook y de las diapositivas) | [`notebook/logo_up.png`](notebook/logo_up.png) |
+| Logo de la universidad (incrustado en los notebooks; también lo usa la portada de las diapositivas) | [`notebook/logo_up.png`](notebook/logo_up.png) |
 | **Diapositivas** (10), con el guion en las notas del orador, sobre la plantilla azul | [`presentacion/Exposicion_kNN_no_supervisado.pptx`](presentacion/Exposicion_kNN_no_supervisado.pptx) |
 | Plantilla original y figuras oscuras de las diapositivas | [`presentacion/plantilla_azul_IA.pptx`](presentacion/plantilla_azul_IA.pptx) · [`presentacion/figuras/`](presentacion/figuras/) |
 | **Investigación** completa (fórmulas, resultados, discusión, referencias APA, verificación de fuentes) | [`docs/investigacion.md`](docs/investigacion.md) · [`.docx`](docs/investigacion.docx) |
 | **Guion por persona** (texto hablado, qué señalar, cifras de memoria, respuestas, plan de recorte, lista previa) | [`docs/guiones.md`](docs/guiones.md) · [`.docx`](docs/guiones.docx) |
 | Preguntas probables del profesor con respuesta corta | [`docs/preguntas_probables.md`](docs/preguntas_probables.md) |
 | Scripts que regeneran todo | [`tools/`](tools/) (ver abajo) |
+
+## Subir el notebook a Google Colab
+
+1. Entrar a <https://colab.research.google.com> → **Archivo → Subir cuaderno** → arrastrar `notebook/knn_no_supervisado_digitos.ipynb`.
+2. No hay que subir nada más: los datos se cargan con `load_digits` y el logo va incrustado.
+3. Ya viene ejecutado. Para volver a correrlo: **Entorno de ejecución → Ejecutar todo** (las cifras deben coincidir; los tiempos de la sección 3.7 cambian de equipo en equipo).
+
+**Por qué hay dos notebooks:** Colab no respeta los estilos (`style=…`, degradados, `flex`) de las celdas de texto, así que el diseño de la versión `_diseno` solo se ve si el HTML se ejecuta desde una celda de código. La versión sin HTML/CSS funciona en cualquier lugar.
 
 ## Reparto de la exposición (≈ 11 minutos de guion)
 
@@ -66,8 +75,10 @@ Ejecutar los scripts **desde `tools/`**, en este orden:
 
 ```bash
 cd tools
-python build_notebook.py                                   # genera el notebook (sin ejecutar)
+python build_notebook.py limpio                            # notebook para Colab (Markdown puro)
+python build_notebook.py diseno                            # notebook con el diseño completo
 jupyter nbconvert --to notebook --execute --inplace ../notebook/knn_no_supervisado_digitos.ipynb
+jupyter nbconvert --to notebook --execute --inplace ../notebook/knn_no_supervisado_digitos_diseno.ipynb
 python make_figs_slides.py                                 # figuras oscuras para las diapositivas
 python build_slides.py                                     # diapositivas + docs/guiones.md
 ```
@@ -82,7 +93,7 @@ pandoc guiones.md -o guiones.docx --resource-path=.
 
 | Script | Para qué sirve |
 |---|---|
-| `tools/build_notebook.py` | Escribe el notebook (el HTML y CSS están **solo en celdas de texto**, nunca en las de código) |
+| `tools/build_notebook.py` | Escribe el notebook en dos modos: `limpio` (sin HTML/CSS en ninguna celda) y `diseno` (HTML/CSS en celdas de código ocultas) |
 | `tools/make_figs_slides.py` | Versiones oscuras y transparentes de las figuras para las diapositivas |
 | `tools/build_slides.py` | Construye las diapositivas sobre la plantilla y escribe `docs/guiones.md` |
 | `tools/guiones.py` | Fuente única de los guiones (notas del orador y `docs/guiones.md`) |
@@ -90,7 +101,7 @@ pandoc guiones.md -o guiones.docx --resource-path=.
 
 ## Antes de exponer
 
-- [ ] Abrir el notebook en Colab una vez: el diseño usa HTML y CSS en celdas de texto y Colab a veces ajusta los estilos. **No se corre en vivo:** debe estar ya ejecutado.
+- [ ] Abrir el notebook en Colab una vez. **No se corre en vivo:** debe estar ya ejecutado. Use `knn_no_supervisado_digitos.ipynb`; la versión `_diseno` es opcional y no se probó en Colab.
 - [ ] Abrir la presentación en el computador de la exposición. Usa las fuentes **Mokoto** y **TT Chocolates** de la plantilla; si no están instaladas, PowerPoint pondrá otras y el diseño cambiará.
 - [ ] Verificar la fecha de la portada del notebook («diciembre de 2026») y llevar una copia de respaldo en PDF o USB.
 - [ ] Ensayar con cronómetro y repasar la tabla de cifras de cada persona en `docs/guiones.md`.
