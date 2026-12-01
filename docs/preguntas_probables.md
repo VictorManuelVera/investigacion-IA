@@ -63,7 +63,25 @@ Detecta atípicos sin etiquetas: promedio 21,5; el 95 % queda por debajo de 28,3
 Guarda toda la base y compara contra ella en cada consulta (no escala a millones de imágenes sin índices aproximados). Imágenes de 8×8 y 43 escritores. Con fotos reales habría que representar las imágenes de otra forma antes de buscar vecinos.
 
 **21. ¿De dónde salen los datos y cuántos son?**
-UCI, *Optical Recognition of Handwritten Digits* (Alpaydin & Kaynak, 1998). Formularios de 43 personas procesados con programas del NIST (32×32 reducido a 8×8 contando píxeles por bloques de 4×4). La versión de scikit-learn tiene 1.797 imágenes (el conjunto de prueba original; la completa tiene 5.620).
+UCI, *Optical Recognition of Handwritten Digits* (Alpaydin & Kaynak, 1998). Formularios de 43 personas (30 para entrenamiento y otras 13 para prueba) procesados con programas del NIST (32×32 reducido a 8×8 contando píxeles por bloques de 4×4). La versión de scikit-learn tiene 1.797 imágenes: es el conjunto de prueba original, escrito por 13 personas (el dataset completo tiene 5.620).
 
 **22. ¿Qué es la validación cruzada y por qué 5 pliegues?**
 Se divide la base en 5 partes; se prueba en una usando las otras 4 y se repite 5 veces. Se promedia para elegir hiperparámetros sin tocar las consultas de prueba. 5 es un valor habitual que equilibra costo y estabilidad.
+
+**23. ¿Qué tan seguro es el 97,7 %?**
+Con 360 consultas, el intervalo de confianza del 95 % (remuestreo *bootstrap*) es de 96,4 % a 98,7 %. Por eso la diferencia de 0,3 puntos entre euclidiana y coseno no es concluyente.
+
+**24. ¿Base y consultas comparten escritores?**
+Probablemente sí: `load_digits` no indica quién escribió cada imagen (solo hay 13 escritores) y la partición es aleatoria. Con personas totalmente nuevas el resultado podría ser algo menor. La UCI publica la separación por escritores (30 / 13); el script `tools/validacion_por_escritor.py` la mide, pero no se ejecutó con los datos reales.
+
+**25. ¿Funciona porque los dígitos son «fáciles» o porque el método es bueno?**
+Los dígitos tienen estructura: una imagen está a 36,2 de media de otra del mismo dígito y a 49,8 de otra distinta, y su vecino más cercano está a 16,9. Con datos aleatorios de 64 dimensiones el contraste entre el vecino más cercano y el más lejano casi desaparece (0,62 frente a 3,13 en los dígitos), así que el método depende de que los datos tengan esa estructura.
+
+**26. ¿Cuánto depende de cuántas imágenes se guardan?**
+Mucho: con 143 imágenes en la base Precision@5 es 80,3 %; con 359, 91,2 %; con 718, 95,8 %; con 1.437, 97,7 %.
+
+**27. ¿Qué harían con millones de imágenes?**
+La fuerza bruta compara con toda la base y su costo crece con ella. Se usan búsquedas aproximadas (por ejemplo, FAISS o grafos HNSW) y, para fotos, una representación aprendida (por ejemplo, con una red neuronal) en lugar de los píxeles.
+
+**28. ¿Qué es el sesgo y la varianza aquí?**
+Con k pequeño el resultado depende de una sola imagen (varianza alta, sobreajuste); con k grande se mezclan dígitos (sesgo alto, subajuste).

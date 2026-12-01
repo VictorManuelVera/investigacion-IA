@@ -57,7 +57,7 @@ md(banner("1","Descripción del problema y del dataset") + """
 - 1.797 imágenes de 8×8 píxeles → **64 variables** por imagen; cada píxel es un entero de 0 a 16 (intensidad).
 - 10 clases (dígitos 0 a 9), entre 174 y 183 imágenes por dígito (balanceado).
 - Origen: formularios llenados por 43 personas, procesados con programas del NIST (cada imagen de 32×32 se dividió en bloques de 4×4 y se contaron los píxeles encendidos).
-- La versión completa de UCI tiene 5.620 imágenes; la de scikit-learn es el conjunto de prueba original (1.797).
+- La versión completa de UCI tiene 5.620 imágenes (3.823 de entrenamiento escritas por 30 personas y 1.797 de prueba escritas por otras 13). **La de scikit-learn es ese conjunto de prueba original (1.797 imágenes, 13 escritores).**
 - **Variable objetivo: no hay** (es no supervisado). La etiqueta se guarda aparte solo para evaluar.
 
 **Idea clave:** cada imagen es un punto en un espacio de 64 dimensiones; "parecido" = "cercano".
@@ -236,6 +236,52 @@ for alg in ("brute", "kd_tree", "ball_tree"):
 print("Tiempo para 360 consultas (ms; depende del computador):")
 print(pd.Series(t).round(1).to_string())
 """)
+md("### 3.8 Extras para la discusión: incertidumbre, tamaño de la base y concentración de distancias")
+code("""
+# (a) Incertidumbre de Precision@5: intervalo de confianza del 95 % por remuestreo (bootstrap) de las 360 consultas
+rng = np.random.default_rng(SEED)
+por_consulta = aciertos.mean(axis=1)                      # Precision@5 de cada consulta
+boot = [por_consulta[rng.integers(0, len(por_consulta), len(por_consulta))].mean() for _ in range(5000)]
+print(f"Precision@5 = {por_consulta.mean()*100:.1f} %  | IC 95 % (bootstrap): [{np.percentile(boot, 2.5)*100:.1f} %, {np.percentile(boot, 97.5)*100:.1f} %]")
+
+# (b) ¿Cuánto importa el tamaño de la base? (mismas 360 consultas, base submuestreada)
+print("\\nTamaño de la base -> Precision@5")
+for frac in (0.1, 0.25, 0.5, 1.0):
+    n = int(len(Xtr) * frac); idx = np.random.default_rng(SEED).permutation(len(Xtr))[:n]
+    m = NearestNeighbors(n_neighbors=5).fit(Xtr[idx]); _, i = m.kneighbors(Xte)
+    print(f"{n:>5} imágenes -> {(ytr[idx][i] == yte[:, None]).mean()*100:.1f} %")
+
+# (c) Distancias: ¿los dígitos iguales están realmente más cerca?
+Dall = np.linalg.norm(Xte[:, None, :] - Xtr[None, :, :], axis=2)
+mismo = ytr[None, :] == yte[:, None]
+print(f"\\nDistancia media a la imagen más cercana (1.er vecino): {dist[:, 0].mean():.1f}")
+print(f"Distancia media al 5.º vecino                        : {dist[:, 4].mean():.1f}")
+print(f"Distancia media a un dígito igual / a un dígito distinto: {Dall[mismo].mean():.1f} / {Dall[~mismo].mean():.1f}")
+""")
+code("""
+# (d) Concentración de distancias: contraste relativo (d_max - d_min) / d_min entre una consulta y toda la base.
+#     Si es ~0, el "vecino más cercano" casi no se distingue del más lejano.
+def contraste(A, B):
+    D = np.linalg.norm(B[:, None, :] - A[None, :, :], axis=2)
+    return float(((D.max(1) - D.min(1)) / D.min(1)).mean())
+
+print("Dígitos reales (PCA a distintas dimensiones):")
+for c in (5, 10, 20, 64):
+    pca = PCA(n_components=c, random_state=SEED).fit(Xtr)
+    print(f"  {c:>3} dimensiones -> contraste = {contraste(pca.transform(Xtr), pca.transform(Xte)):.2f}")
+
+rng = np.random.default_rng(SEED)
+print("Datos uniformes al azar (misma cantidad de puntos que la base):")
+for d in (2, 10, 64, 500):
+    print(f"  {d:>3} dimensiones -> contraste = {contraste(rng.random((len(Xtr), d)), rng.random((100, d))):.2f}")
+""")
+code("""
+# (e) Costo de la fuerza bruta al crecer la base (se repite la base 1x, 10x y 100x; solo para medir tiempo)
+print("Tiempo de 360 consultas con fuerza bruta (ms; depende del computador):")
+for r in (1, 10, 100):
+    grande = np.tile(Xtr, (r, 1)); m = NearestNeighbors(n_neighbors=5, algorithm="brute").fit(grande); m.kneighbors(Xte[:50])
+    t0 = time.perf_counter(); m.kneighbors(Xte); print(f"  base de {len(grande):>6} imágenes -> {(time.perf_counter()-t0)*1000:.1f} ms")
+""")
 md(banner("4","Resultados") + kpis([("97,7 %", "Precision@5 en 360 consultas nuevas"), ("≈ 10 %", "si se eligiera al azar"), ("94,2 %", "consultas con los 5 vecinos correctos"), ("98,3 %", "consultas con al menos 3 de 5")]) + """
 ### 4.1 Figura 1: consulta y sus 5 vecinos
 
@@ -296,7 +342,7 @@ md(banner("5","Interpretación y conclusiones") + """
 3. **k es un compromiso.** k = 1 es el más alto en validación, pero depende de una sola imagen (sobreajuste); desde k = 10 la precisión cae al mezclar dígitos (subajuste). Se escogió k = 5.
 4. **Dónde falla.** El dígito más difícil es el **8** (88,6 %), seguido del 9 (96,1 %). El error más común es un 8 estrecho cuyos vecinos son unos (14 de los 42 vecinos equivocados): a 8×8 píxeles, un 8 delgado se parece a un 1. El **7** es perfecto (100 %).
 5. **Atípicos.** En la base, las imágenes cuyo 5.º vecino está lejos son escrituras raras; en las 10 más atípicas solo el 86 % de los vecinos es del mismo dígito (97,6 % en el resto). La distancia sirve para detectar consultas poco confiables sin usar etiquetas.
-6. **Límites.** k-NN guarda toda la base y compara contra ella en cada consulta. Con 64 dimensiones usa fuerza bruta; los árboles (kd/ball) no ayudan aquí (maldición de la dimensionalidad). Las imágenes son de 8×8 y de pocas personas; con fotos reales o más escritores habría que representar las imágenes de otra forma (p. ej., con una red neuronal) antes de buscar vecinos.
+6. **Límites.** k-NN guarda toda la base y compara contra ella en cada consulta. Con 64 dimensiones usa fuerza bruta; los árboles (kd/ball) no ayudan aquí (maldición de la dimensionalidad). Las imágenes son de 8×8 y las escribieron solo 13 personas (y `load_digits` no dice quién escribió cada una, así que base y consultas pueden compartir escritores); con fotos reales o más escritores habría que representar las imágenes de otra forma (p. ej., con una red neuronal) antes de buscar vecinos.
 
 """ + banner("6","Referencias") + """
 

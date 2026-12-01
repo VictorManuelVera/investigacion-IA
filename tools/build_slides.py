@@ -13,7 +13,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 from lxml import etree
-from guiones import G, G_ROLES
+from guiones import G, escribir_guiones
 
 K = 1.5
 HEAD = os.environ.get("FONT_TEST") or "Mokoto"            # títulos (fuente de la plantilla)
@@ -235,10 +235,4 @@ tb(s, 1.0, 6.45, 11.3, 0.5, "Referencias en el notebook · Alpaydin & Kaynak (19
 
 prs.save(OUT)
 
-# ----- docs/guiones.md -----
-out = ["# Guiones de la exposición (≈ 12 min)\n", "Cada guion está también en las notas del orador de la presentación. Es para decirlo con sus palabras, no para leerlo.\n"]
-for k, v in [("Rodrigo", G["Rodrigo"]), ("Andrés", G["Andrés"]), ("Víctor", G["Víctor"]), ("Walter", G["Walter"][:2])]:
-    out.append(f"\n## {G_ROLES[k]}\n"); out += [f"{t}\n" for t in v]
-out.append(f"\n## Cierre (30 s) · diap. 10 — propuesto: Walter\n\n{G['Walter'][2]}\n")
-out.append("\n**Tiempo total estimado:** Rodrigo ≈ 2 min 0 s · Andrés ≈ 2 min 20 s · Víctor ≈ 3 min · Walter ≈ 3 min 10 s + cierre 20 s ≈ **11 min** (queda margen para preguntas).\n")
-open("../docs/guiones.md", "w").write("\n".join(out))
+escribir_guiones("../docs/guiones.md")
