@@ -8,23 +8,36 @@ LOGO_B64 = base64.b64encode(_buf.getvalue()).decode()
 
 # HTML/CSS solo en celdas Markdown (portada y encabezados de sección). Las celdas de código no llevan HTML/CSS.
 def banner(num, titulo):
-    return ('<div style="background:linear-gradient(90deg,#1F4E79,#2F6EA5);color:#fff;padding:14px 22px;'
-            'border-left:8px solid #C07A00;border-radius:6px;margin:22px 0 10px 0;font-family:Segoe UI,Calibri,Arial,sans-serif;">'
-            f'<span style="color:#FFD37A;font-weight:700;font-size:20px;margin-right:10px;">{num}</span>'
+    return ('<div style="background:linear-gradient(90deg,#0B2A63,#1F4E9A);color:#fff;padding:14px 22px;'
+            'border-left:8px solid #7FD4FF;border-radius:6px;margin:22px 0 10px 0;font-family:Segoe UI,Calibri,Arial,sans-serif;">'
+            f'<span style="color:#7FD4FF;font-weight:700;font-size:20px;margin-right:10px;">{num}</span>'
             f'<span style="font-size:22px;font-weight:600;">{titulo}</span></div>\n\n')
 
-PORTADA = f"""<div style="background:linear-gradient(135deg,#1F4E79 0%,#2F6EA5 100%);color:#fff;border-radius:12px;padding:32px 36px;font-family:Segoe UI,Calibri,Arial,sans-serif;border-bottom:8px solid #C07A00;">
+
+def callout(titulo, cuerpo, acento="#1F4E9A"):
+    """Recuadro de decisión (HTML/CSS solo en celdas Markdown)."""
+    return (f'<div style="background:#EAF2FF;border-left:6px solid {acento};border-radius:6px;padding:12px 18px;margin:10px 0;'
+            f'color:#0B2A63;font-family:Segoe UI,Calibri,Arial,sans-serif;font-size:15px;line-height:1.55;">'
+            f'<div style="font-weight:700;font-size:16px;margin-bottom:4px;color:{acento};">{titulo}</div>{cuerpo}</div>')
+
+def kpis(items):
+    """Fila de cifras destacadas (HTML/CSS solo en celdas Markdown)."""
+    c = "".join(f'<div style="flex:1;min-width:150px;background:linear-gradient(135deg,#0B2A63,#1F4E9A);border-radius:10px;padding:14px 10px;text-align:center;">'
+                f'<div style="font-size:30px;font-weight:700;color:#7FD4FF;">{v}</div><div style="font-size:13px;color:#DCE8F5;">{t}</div></div>' for v, t in items)
+    return f'<div style="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px 0;font-family:Segoe UI,Calibri,Arial,sans-serif;">{c}</div>\n\n'
+
+PORTADA = f"""<div style="background:linear-gradient(135deg,#0B2A63 0%,#1F4E9A 100%);color:#fff;border-radius:12px;padding:32px 36px;font-family:Segoe UI,Calibri,Arial,sans-serif;border-bottom:8px solid #7FD4FF;">
 <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
 <img src="data:image/png;base64,{LOGO_B64}" width="130" alt="Logo Universidad del Pacífico" style="flex:none;"/>
 <div style="flex:1;min-width:260px;color:#fff;">
-<div style="font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:#FFD37A;font-weight:600;">Universidad del Pacífico · Ingeniería de Sistemas</div>
+<div style="font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:#7FD4FF;font-weight:600;">Universidad del Pacífico · Ingeniería de Sistemas</div>
 <div style="font-size:30px;font-weight:700;line-height:1.2;margin:8px 0 6px 0;color:#fff;">Buscador de dígitos escritos a mano con k-NN no supervisado</div>
 <div style="font-size:16px;font-style:italic;color:#DCE8F5;">¿Cómo encuentra una máquina las imágenes más parecidas, sin que nadie le diga qué número es?</div>
 </div></div>
 <hr style="border:none;border-top:1px solid rgba(255,255,255,.35);margin:20px 0 14px 0;"/>
 <div style="display:flex;gap:40px;flex-wrap:wrap;font-size:15px;line-height:1.7;color:#fff;">
-<div style="color:#fff;"><b style="color:#FFD37A;">Materia:</b> Inteligencia Artificial<br/><b style="color:#FFD37A;">Profesor:</b> Wilman Quiñones<br/><b style="color:#FFD37A;">Fecha:</b> diciembre de 2026</div>
-<div style="color:#fff;"><b style="color:#FFD37A;">Integrantes:</b><br/>Víctor Manuel Vera Angulo<br/>Andrés Fernando Fernández Riascos<br/>Rodrigo Arturo Pérez Angulo<br/>Walter David Estupiñán Castillo</div>
+<div style="color:#fff;"><b style="color:#7FD4FF;">Materia:</b> Inteligencia Artificial<br/><b style="color:#7FD4FF;">Profesor:</b> Wilman Quiñones<br/><b style="color:#7FD4FF;">Fecha:</b> diciembre de 2026</div>
+<div style="color:#fff;"><b style="color:#7FD4FF;">Integrantes:</b><br/>Víctor Manuel Vera Angulo<br/>Andrés Fernando Fernández Riascos<br/>Rodrigo Arturo Pérez Angulo<br/>Walter David Estupiñán Castillo</div>
 </div></div>"""
 nb = nbf.v4.new_notebook()
 C = []
@@ -93,7 +106,7 @@ code("""
 # Un ejemplo de cada dígito
 fig, axes = plt.subplots(1, 10, figsize=(12, 1.8))
 for d, ax in enumerate(axes):
-    ax.imshow(X[np.where(y == d)[0][0]].reshape(8, 8), cmap="gray_r")
+    ax.imshow(X[np.where(y == d)[0][0]].reshape(8, 8), cmap="Blues")
     ax.set_title(str(d)); ax.axis("off")
 plt.suptitle("Un ejemplo de cada dígito (8×8 píxeles)", y=1.08)
 plt.savefig("figuras/ejemplos_digitos.png", bbox_inches="tight", dpi=200); plt.show()
@@ -144,9 +157,8 @@ esc = {"Sin escalar": None, "MinMaxScaler": MinMaxScaler, "StandardScaler": Stan
 tab_esc = pd.DataFrame({"Precision@5 (CV)": {n: cv_precision(5, "euclidean", s) for n, s in esc.items()}})
 print((tab_esc * 100).round(1).astype(str) + " %")
 """)
-md("""
-**Decisión: no se escala.** Todos los píxeles ya están en la misma escala (0 a 16). Estandarizar le da el mismo peso a píxeles de los bordes que casi nunca se encienden y **amplifica su ruido**, lo que empeora el resultado.
-""")
+md(callout("Decisión: no se escala",
+    "Todos los píxeles ya están en la misma escala (0 a 16). Estandarizar le da el mismo peso a píxeles de los bordes que casi nunca se encienden y <b>amplifica su ruido</b>, lo que empeora el resultado."))
 md("### 3.5 Validación cruzada: métrica de distancia y valor de *k*")
 code("""
 ks = [1, 3, 5, 10, 15, 20]
@@ -161,24 +173,23 @@ print((curvas.loc[5] * 100).round(1).to_string())
 code("""
 fig, ax = plt.subplots(figsize=(6.4, 4))
 etq = {"euclidean": "Euclidiana", "manhattan": "Manhattan", "cosine": "Coseno"}
-col = {"euclidean": "#1f4e79", "manhattan": "#c07a00", "cosine": "#5b8c5a"}
+col = {"euclidean": "#1F4E9A", "manhattan": "#8B6CE0", "cosine": "#14A3A0"}
 for m in metricas:
-    ax.plot(ks, curvas[m] * 100, marker="o", lw=2, label=etq[m], color=col[m])
-ax.axvline(5, color="gray", ls="--", lw=1); ax.set_xticks(ks); ax.annotate("k = 5 (elegido)", (5.3, 89.6), ha="left", color="gray")
+    ax.plot(ks, curvas[m] * 100, marker="o", lw=3 if m == "euclidean" else 2, label=etq[m], color=col[m])
+ax.axvline(5, color="#5B6B8A", ls="--", lw=1); ax.set_xticks(ks); ax.annotate("k = 5 (elegido)", (5.3, 89.6), ha="left", color="#5B6B8A")
 ax.set_xlabel("k (número de vecinos)"); ax.set_ylabel("Precision@k en validación cruzada (%)")
 ax.set_title("Precision@k según k y métrica"); ax.legend(frameon=False); ax.grid(alpha=.25)
 plt.savefig("figuras/precision_vs_k.png", bbox_inches="tight", dpi=200); plt.show()
 """)
-md("""
-**Decisión: distancia euclidiana y k = 5.**
-
-- La euclidiana (97,1 %) supera a coseno (96,8 %) y Manhattan (96,1 %).
-- **k = 1** da el valor más alto, pero depende de **una sola imagen**: es sensible al ruido (≈ **sobreajuste**). Un buscador que devuelve un solo resultado tampoco es útil.
-- **k grande** (15, 20) mezcla vecinos de otros dígitos y la precisión cae (≈ **subajuste**).
-- **k = 5** devuelve varios resultados y conserva una precisión alta. Es un compromiso entre ambos extremos, no el máximo absoluto de la curva.
-
-**Parámetros e hiperparámetros.** k-NN es un método *perezoso*: no tiene parámetros que se aprendan (pesos); `fit` solo guarda la base. Los **hiperparámetros** son *k*, la métrica y el algoritmo de búsqueda. La regularización no aplica (no hay pesos); lo que suaviza el resultado es subir *k*.
-""")
+md(callout("Decisión: distancia euclidiana y k = 5",
+    "<ul style='margin:4px 0 0 0;padding-left:20px;'>"
+    "<li>La euclidiana (97,1 %) supera a coseno (96,8 %) y Manhattan (96,1 %).</li>"
+    "<li><b>k = 1</b> da el valor más alto, pero depende de <b>una sola imagen</b>: es sensible al ruido (≈ <b>sobreajuste</b>). Un buscador que devuelve un solo resultado tampoco es útil.</li>"
+    "<li><b>k grande</b> (15, 20) mezcla vecinos de otros dígitos y la precisión cae (≈ <b>subajuste</b>).</li>"
+    "<li><b>k = 5</b> devuelve varios resultados y conserva una precisión alta. Es un compromiso entre ambos extremos, no el máximo absoluto de la curva.</li></ul>") + "\n\n" +
+    callout("Parámetros e hiperparámetros",
+    "k-NN es un método <i>perezoso</i>: no tiene parámetros que se aprendan (pesos); <code>fit</code> solo guarda la base. Los <b>hiperparámetros</b> son <i>k</i>, la métrica y el algoritmo de búsqueda. "
+    "La regularización no aplica (no hay pesos); lo que suaviza el resultado es subir <i>k</i>.", "#6B4FD0"))
 md("### 3.6 Prueba final (una sola vez, con las 360 consultas)")
 code("""
 nn = NearestNeighbors(n_neighbors=5, metric="euclidean", algorithm="auto").fit(Xtr)
@@ -225,7 +236,7 @@ for alg in ("brute", "kd_tree", "ball_tree"):
 print("Tiempo para 360 consultas (ms; depende del computador):")
 print(pd.Series(t).round(1).to_string())
 """)
-md(banner("4","Resultados") + """
+md(banner("4","Resultados") + kpis([("97,7 %", "Precision@5 en 360 consultas nuevas"), ("≈ 10 %", "si se eligiera al azar"), ("94,2 %", "consultas con los 5 vecinos correctos"), ("98,3 %", "consultas con al menos 3 de 5")]) + """
 ### 4.1 Figura 1: consulta y sus 5 vecinos
 
 Cada fila es una consulta (izquierda) seguida de sus 5 vecinos con la distancia euclidiana. En **rojo**, los vecinos que son de otro dígito.
@@ -242,16 +253,16 @@ filas = [elegir(3), elegir(7), elegir(8, perfecto=False, otro=1)]
 plt.rcParams.update({"axes.spines.top": True, "axes.spines.right": True})
 fig, axes = plt.subplots(3, 6, figsize=(9, 5.2))
 for r, i in enumerate(filas):
-    axes[r, 0].imshow(Xte[i].reshape(8, 8), cmap="gray_r")
+    axes[r, 0].imshow(Xte[i].reshape(8, 8), cmap="Blues")
     axes[r, 0].set_title(f"Consulta: {yte[i]}", fontsize=10, fontweight="bold")
     for j in range(5):
         a = axes[r, j + 1]; ok = aciertos[i, j]
-        a.imshow(Xtr[ind[i, j]].reshape(8, 8), cmap="gray_r")
-        a.set_title(f"{ytr[ind[i, j]]}  (d={dist[i, j]:.1f})", fontsize=9, color="black" if ok else "red")
+        a.imshow(Xtr[ind[i, j]].reshape(8, 8), cmap="Blues")
+        a.set_title(f"{ytr[ind[i, j]]}  (d={dist[i, j]:.1f})", fontsize=9, color="#0B2A63" if ok else "#D64545")
         if not ok:
-            for s in a.spines.values(): s.set_edgecolor("red"); s.set_linewidth(2.5)
+            for s in a.spines.values(): s.set_edgecolor("#D64545"); s.set_linewidth(2.5)
     for a in axes[r]: a.set_xticks([]); a.set_yticks([])
-    for s in axes[r, 0].spines.values(): s.set_linewidth(2.5)
+    for s in axes[r, 0].spines.values(): s.set_edgecolor("#1F4E9A"); s.set_linewidth(2.5)
 plt.suptitle("Figura 1. Consulta (izquierda) y sus 5 vecinos más cercanos", y=1.0)
 plt.tight_layout(h_pad=2.2); plt.savefig("figuras/fig1_vecinos.png", bbox_inches="tight", dpi=200); plt.show()
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False})
@@ -272,7 +283,7 @@ tip, ati = np.argsort(d5)[:8], np.argsort(d5)[::-1][:8]
 fig, axes = plt.subplots(2, 8, figsize=(12, 3.6))
 for r, (grupo, nombre) in enumerate([(tip, "Más típicas"), (ati, "Más atípicas")]):
     for c, i in enumerate(grupo):
-        axes[r, c].imshow(Xtr[i].reshape(8, 8), cmap="gray_r"); axes[r, c].axis("off")
+        axes[r, c].imshow(Xtr[i].reshape(8, 8), cmap="Blues"); axes[r, c].axis("off")
         axes[r, c].set_title(f"{ytr[i]} · d5={d5[i]:.0f}", fontsize=9)
     axes[r, 0].text(-0.35, 0.5, nombre, transform=axes[r, 0].transAxes, rotation=90, va="center", ha="right", fontsize=11, fontweight="bold")
 plt.suptitle("Figura 2. Las 8 imágenes más típicas y las 8 más atípicas de la base (d5 = distancia al 5.º vecino)", y=1.02)
